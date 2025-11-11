@@ -99,7 +99,7 @@ def load_digitized_data(data_folder='digitized_data'):
                                 
                                 # Ensure correct column names
                                 if 'time' not in df.columns or 'volume' not in df.columns:
-                                    print(f"  ⚠ Warning: {filename} - Invalid columns. Expected 'time' and 'volume'")
+                                    print(f"  âš  Warning: {filename} - Invalid columns. Expected 'time' and 'volume'")
                                     print(f"    Found columns: {list(df.columns)}")
                                     continue
                             
@@ -107,17 +107,17 @@ def load_digitized_data(data_folder='digitized_data'):
                             df = df.sort_values('time').reset_index(drop=True)
                             
                             all_data[tumor][treatment] = df
-                            print(f"  ✓ Loaded: {filename} ({len(df)} points)")
+                            print(f"  âœ“ Loaded: {filename} ({len(df)} points)")
                             found = True
                             break
                         except Exception as e:
-                            print(f"  ✗ Error loading {filename}: {e}")
+                            print(f"  âœ— Error loading {filename}: {e}")
                 
                 if found:
                     break
             
             if not found:
-                print(f"  ✗ NOT FOUND: {treatment} data for {tumor}")
+                print(f"  âœ— NOT FOUND: {treatment} data for {tumor}")
     
     print("="*80 + "\n")
     
@@ -129,7 +129,7 @@ def load_digitized_data(data_folder='digitized_data'):
                 missing_data.append(f"{tumor}-{treatment}")
     
     if missing_data:
-        print(f"⚠ WARNING: Missing data for: {', '.join(missing_data)}")
+        print(f"âš  WARNING: Missing data for: {', '.join(missing_data)}")
         print("Please ensure all 15 CSV files are in the data folder with correct naming.\n")
     
     return all_data
@@ -148,7 +148,7 @@ def print_data_summary(all_data):
                 df = all_data[tumor][treatment]
                 print(f"  {treatment:12s}: {len(df):2d} points, "
                       f"Time range: {df['time'].min():.1f}-{df['time'].max():.1f} days, "
-                      f"Volume range: {df['volume'].min():.1f}-{df['volume'].max():.1f} mm³")
+                      f"Volume range: {df['volume'].min():.1f}-{df['volume'].max():.1f} mmÂ³")
             else:
                 print(f"  {treatment:12s}: MISSING")
     
@@ -169,12 +169,12 @@ def tumor_virus_model(y, t, params, relaxin=False):
     
     Parameters:
         r: tumor growth rate (1/day)
-        K: carrying capacity (mm³)
-        beta: infection rate (1/(virions·day))
+        K: carrying capacity (mmÂ³)
+        beta: infection rate (1/(virionsÂ·day))
         delta: infected cell death rate (1/day)
         b: viral burst size (virions/cell)
         c: viral clearance rate (1/day)
-        alpha: relaxin enhancement factor (dimensionless, ≥1)
+        alpha: relaxin enhancement factor (dimensionless, â‰¥1)
     """
     T, I, V = y
     r, K, beta, delta, b, c, alpha = params
@@ -212,7 +212,7 @@ def simulate_treatment(params, T0, V0, t_span, relaxin=False):
 param_info = {
     'r': {
         'description': 'Tumor growth rate',
-        'units': 'day⁻¹',
+        'units': 'dayâ»Â¹',
         'range': (0.01, 0.05),
         'initial': 0.02,
         'fit': False,
@@ -220,7 +220,7 @@ param_info = {
     },
     'K': {
         'description': 'Carrying capacity',
-        'units': 'mm³',
+        'units': 'mmÂ³',
         'range': (2000, 3000),
         'initial': 2500,
         'fit': False,
@@ -228,7 +228,7 @@ param_info = {
     },
     'beta': {
         'description': 'Infection rate',
-        'units': 'virion⁻¹·day⁻¹',
+        'units': 'virionâ»Â¹Â·dayâ»Â¹',
         'range': (1e-10, 1e-6),
         'initial': 1e-8,
         'fit': True,
@@ -236,7 +236,7 @@ param_info = {
     },
     'delta': {
         'description': 'Infected cell death rate',
-        'units': 'day⁻¹',
+        'units': 'dayâ»Â¹',
         'range': (0.3, 2.0),
         'initial': 0.5,
         'fit': True,
@@ -248,11 +248,11 @@ param_info = {
         'range': (10, 1000),
         'initial': 100,
         'fit': True,
-        'justification': 'Adenovirus burst sizes range 10³-10⁴ per cell'
+        'justification': 'Adenovirus burst sizes range 10Â³-10â´ per cell'
     },
     'c': {
         'description': 'Viral clearance rate',
-        'units': 'day⁻¹',
+        'units': 'dayâ»Â¹',
         'range': (0.05, 1.0),
         'initial': 0.2,
         'fit': True,
@@ -346,7 +346,7 @@ class TumorModelFitter:
                 except:
                     continue
         
-        # Fit Ad-ΔE1B (virus without relaxin)
+        # Fit Ad-Î”E1B (virus without relaxin)
         if 'AdE1B' in self.data:
             for _, row in self.data['AdE1B'].iterrows():
                 t_point = row['time']
@@ -360,7 +360,7 @@ class TumorModelFitter:
                 except:
                     continue
         
-        # Fit Ad-ΔE1B-RLX (virus with relaxin)
+        # Fit Ad-Î”E1B-RLX (virus with relaxin)
         if 'AdE1BRLX' in self.data:
             for _, row in self.data['AdE1BRLX'].iterrows():
                 t_point = row['time']
@@ -403,7 +403,7 @@ class TumorModelFitter:
                 if K_fixed is None:
                     late_points = pbs_data[pbs_data['time'] > pbs_data['time'].max() * 0.7]
                     K_fixed = late_points['volume'].mean()
-                    print(f"\nEstimated K from PBS data: {K_fixed:.1f} mm³")
+                    print(f"\nEstimated K from PBS data: {K_fixed:.1f} mmÂ³")
                 
                 # Estimate r from early exponential growth
                 if r_fixed is None:
@@ -414,15 +414,15 @@ class TumorModelFitter:
                         time = early_points['time'].values
                         r_fixed = np.polyfit(time, log_vol, 1)[0]
                         r_fixed = max(0.01, min(0.05, r_fixed))  # Constrain to reasonable range
-                        print(f"Estimated r from PBS data: {r_fixed:.4f} day⁻¹")
+                        print(f"Estimated r from PBS data: {r_fixed:.4f} dayâ»Â¹")
             
             # Use defaults if estimation failed
             if r_fixed is None:
                 r_fixed = 0.02
-                print(f"Using default r: {r_fixed:.4f} day⁻¹")
+                print(f"Using default r: {r_fixed:.4f} dayâ»Â¹")
             if K_fixed is None:
                 K_fixed = 2500
-                print(f"Using default K: {K_fixed:.1f} mm³")
+                print(f"Using default K: {K_fixed:.1f} mmÂ³")
         
         fixed_params = {'r': r_fixed, 'K': K_fixed}
         
@@ -505,12 +505,12 @@ class TumorModelFitter:
                         ci_95 = 1.96 * param_std
                     except np.linalg.LinAlgError:
                         # Singular matrix - use pseudoinverse
-                        print("  ⚠ Warning: Singular Jacobian, using pseudoinverse for covariance")
+                        print("  âš  Warning: Singular Jacobian, using pseudoinverse for covariance")
                         cov = np.linalg.pinv(JtJ) * mse
                         param_std = np.sqrt(np.abs(np.diag(cov)))
                         ci_95 = 1.96 * param_std
                 else:
-                    print("  ⚠ Warning: Ill-conditioned Jacobian, CI may be unreliable")
+                    print("  âš  Warning: Ill-conditioned Jacobian, CI may be unreliable")
                     param_std = np.full(n_params, np.nan)
                     ci_95 = np.full(n_params, np.nan)
                     cov = np.eye(n_params)
@@ -518,12 +518,12 @@ class TumorModelFitter:
                 raise ValueError("Invalid Jacobian dimensions")
                 
         except Exception as e:
-            print(f"  ⚠ Warning: Could not compute covariance matrix: {e}")
+            print(f"  âš  Warning: Could not compute covariance matrix: {e}")
             param_std = np.full(n_params, np.nan)
             ci_95 = np.full(n_params, np.nan)
             cov = np.eye(n_params)
         
-        # Calculate R² with error handling
+        # Calculate RÂ² with error handling
         all_volumes = []
         all_predictions = []
         
@@ -540,7 +540,7 @@ class TumorModelFitter:
                     except:
                         pass  # Skip problematic points
         
-        # Calculate R² only if we have valid data
+        # Calculate RÂ² only if we have valid data
         if len(all_volumes) > 0 and len(all_predictions) == len(all_volumes):
             all_volumes = np.array(all_volumes)
             all_predictions = np.array(all_predictions)
@@ -572,21 +572,21 @@ class TumorModelFitter:
         print(f"FITTED PARAMETERS FOR {self.selected_tumor}")
         print("="*80)
         print(f"\nFixed parameters:")
-        print(f"  {'r':>8s}: {r_fixed:.6e} day⁻¹")
-        print(f"  {'K':>8s}: {K_fixed:.2f} mm³")
+        print(f"  {'r':>8s}: {r_fixed:.6e} dayâ»Â¹")
+        print(f"  {'K':>8s}: {K_fixed:.2f} mmÂ³")
         print(f"\nFitted parameters:")
         for i, param_name in enumerate(['beta', 'delta', 'b', 'c', 'alpha']):
             val = result_local.x[i]
             ci = ci_95[i]
             if np.isnan(ci):
-                print(f"  {param_name:>8s}: {val:.6e} ± N/A (95% CI)")
+                print(f"  {param_name:>8s}: {val:.6e} Â± N/A (95% CI)")
             else:
-                print(f"  {param_name:>8s}: {val:.6e} ± {ci:.6e} (95% CI)")
+                print(f"  {param_name:>8s}: {val:.6e} Â± {ci:.6e} (95% CI)")
         
         print(f"\nGoodness of Fit:")
         print(f"  SSE:      {sse:.4f}")
         print(f"  MSE:      {mse:.4f}")
-        print(f"  R²:       {r_squared:.4f}")
+        print(f"  RÂ²:       {r_squared:.4f}")
         print(f"  AIC:      {self.fit_results['AIC']:.2f}")
         print(f"  BIC:      {self.fit_results['BIC']:.2f}")
         print(f"  N data:   {n_data}")
@@ -620,7 +620,7 @@ class TumorModelFitter:
         t_sim = np.linspace(0, max_time * 1.1, 200)
         
         colors = {'PBS': '#dc2626', 'AdE1B': '#2563eb', 'AdE1BRLX': '#16a34a'}
-        titles = {'PBS': 'PBS Control', 'AdE1B': 'Ad-ΔE1B (Virus)', 'AdE1BRLX': 'Ad-ΔE1B-RLX (Virus + Relaxin)'}
+        titles = {'PBS': 'PBS Control', 'AdE1B': 'Ad-Î”E1B (Virus)', 'AdE1BRLX': 'Ad-Î”E1B-RLX (Virus + Relaxin)'}
         
         # PBS control
         ax = axes[0]
@@ -631,11 +631,11 @@ class TumorModelFitter:
                       color=colors['PBS'], s=80, alpha=0.7, label='Data', edgecolors='black', linewidths=1)
             ax.set_title(titles['PBS'], fontsize=13, fontweight='bold')
             ax.set_xlabel('Days Post-Treatment', fontsize=11)
-            ax.set_ylabel('Tumor Volume (mm³)', fontsize=11)
+            ax.set_ylabel('Tumor Volume (mmÂ³)', fontsize=11)
             ax.legend(fontsize=10)
             ax.grid(alpha=0.3, linestyle='--')
         
-        # Ad-ΔE1B
+        # Ad-Î”E1B
         ax = axes[1]
         if 'AdE1B' in self.data:
             _, _, vol_sim = simulate_treatment(params_array, T0, V0_virus, max_time * 1.1, relaxin=False)
@@ -647,7 +647,7 @@ class TumorModelFitter:
             ax.legend(fontsize=10)
             ax.grid(alpha=0.3, linestyle='--')
         
-        # Ad-ΔE1B-RLX
+        # Ad-Î”E1B-RLX
         ax = axes[2]
         if 'AdE1BRLX' in self.data:
             _, _, vol_sim = simulate_treatment(params_array, T0, V0_virus, max_time * 1.1, relaxin=True)
@@ -659,18 +659,18 @@ class TumorModelFitter:
             ax.legend(fontsize=10)
             ax.grid(alpha=0.3, linestyle='--')
         
-        # Safe formatting of R²
+        # Safe formatting of RÂ²
         r_sq = self.fit_results.get("R_squared", 0.0)
         if r_sq is None or np.isnan(r_sq):
             r_sq = 0.0
         
-        plt.suptitle(f'Model Fit to {self.selected_tumor} Tumor Data (R² = {r_sq:.3f})', 
+        plt.suptitle(f'Model Fit to {self.selected_tumor} Tumor Data (RÂ² = {r_sq:.3f})', 
                     fontsize=14, fontweight='bold', y=1.02)
         plt.tight_layout()
         
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"✓ Saved: {save_path}")
+            print(f"âœ“ Saved: {save_path}")
         plt.show()
     
     def plot_residuals(self, save_path=None):
@@ -735,7 +735,7 @@ class TumorModelFitter:
                            label=treatment, edgecolors='black', linewidths=1)
         ax1.axhline(0, color='black', linestyle='--', linewidth=2, alpha=0.5)
         ax1.set_xlabel('Time (days)', fontsize=12, fontweight='bold')
-        ax1.set_ylabel('Residual (mm³)', fontsize=12, fontweight='bold')
+        ax1.set_ylabel('Residual (mmÂ³)', fontsize=12, fontweight='bold')
         ax1.set_title('Residuals vs Time', fontsize=13, fontweight='bold')
         ax1.legend(fontsize=11)
         ax1.grid(alpha=0.3, linestyle='--')
@@ -748,8 +748,8 @@ class TumorModelFitter:
                            color=colors[treatment], s=80, alpha=0.7,
                            label=treatment, edgecolors='black', linewidths=1)
         ax2.axhline(0, color='black', linestyle='--', linewidth=2, alpha=0.5)
-        ax2.set_xlabel('Fitted Values (mm³)', fontsize=12, fontweight='bold')
-        ax2.set_ylabel('Residual (mm³)', fontsize=12, fontweight='bold')
+        ax2.set_xlabel('Fitted Values (mmÂ³)', fontsize=12, fontweight='bold')
+        ax2.set_ylabel('Residual (mmÂ³)', fontsize=12, fontweight='bold')
         ax2.set_title('Residuals vs Fitted Values', fontsize=13, fontweight='bold')
         ax2.legend(fontsize=10)
         ax2.grid(alpha=0.3, linestyle='--')
@@ -783,8 +783,8 @@ class TumorModelFitter:
             ax4.plot([min_val, max_val], [min_val, max_val], 'k--', linewidth=2, 
                     label='Perfect Fit', alpha=0.5)
         
-        ax4.set_xlabel('Observed Volume (mm³)', fontsize=12, fontweight='bold')
-        ax4.set_ylabel('Predicted Volume (mm³)', fontsize=12, fontweight='bold')
+        ax4.set_xlabel('Observed Volume (mmÂ³)', fontsize=12, fontweight='bold')
+        ax4.set_ylabel('Predicted Volume (mmÂ³)', fontsize=12, fontweight='bold')
         ax4.set_title('Observed vs Predicted', fontsize=13, fontweight='bold')
         ax4.legend(fontsize=11)
         ax4.grid(alpha=0.3, linestyle='--')
@@ -794,7 +794,7 @@ class TumorModelFitter:
         
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"✓ Saved: {save_path}")
+            print(f"âœ“ Saved: {save_path}")
         plt.show()
     
     def plot_parameter_correlation(self, save_path=None):
@@ -821,7 +821,7 @@ class TumorModelFitter:
         corr = np.clip(corr, -1, 1)
         
         # Parameter names
-        param_names = ['β', 'δ', 'b', 'c', 'α']
+        param_names = ['Î²', 'Î´', 'b', 'c', 'Î±']
         
         # Create figure
         fig, ax = plt.subplots(figsize=(10, 8))
@@ -856,7 +856,7 @@ class TumorModelFitter:
         
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"✓ Saved: {save_path}")
+            print(f"âœ“ Saved: {save_path}")
         plt.show()
         
         # Print high correlations
@@ -868,7 +868,7 @@ class TumorModelFitter:
         for i in range(len(param_names)):
             for j in range(i+1, len(param_names)):
                 if abs(corr[i, j]) > 0.7:
-                    print(f"  {param_names[i]} ↔ {param_names[j]}: r = {corr[i, j]:.3f}")
+                    print(f"  {param_names[i]} â†” {param_names[j]}: r = {corr[i, j]:.3f}")
                     found_strong = True
         if not found_strong:
             print("  None found")
@@ -878,7 +878,7 @@ class TumorModelFitter:
         for i in range(len(param_names)):
             for j in range(i+1, len(param_names)):
                 if 0.4 < abs(corr[i, j]) <= 0.7:
-                    print(f"  {param_names[i]} ↔ {param_names[j]}: r = {corr[i, j]:.3f}")
+                    print(f"  {param_names[i]} â†” {param_names[j]}: r = {corr[i, j]:.3f}")
                     found_moderate = True
         if not found_moderate:
             print("  None found")
@@ -918,12 +918,12 @@ class TumorModelFitter:
                 ax.plot(t_sim, vol_sim, color=colors['PBS'], linewidth=2, alpha=0.8)
                 ax.scatter(data['PBS']['time'], data['PBS']['volume'], 
                           color=colors['PBS'], s=50, alpha=0.7, edgecolors='black', linewidths=0.5)
-            ax.set_ylabel(f'{tumor}\nVolume (mm³)', fontsize=10, fontweight='bold')
+            ax.set_ylabel(f'{tumor}\nVolume (mmÂ³)', fontsize=10, fontweight='bold')
             if i == 0:
                 ax.set_title('PBS Control', fontsize=11, fontweight='bold')
             ax.grid(alpha=0.3, linestyle='--')
             
-            # Ad-ΔE1B
+            # Ad-Î”E1B
             ax = axes[i, 1]
             if 'AdE1B' in data:
                 _, _, vol_sim = simulate_treatment(params_array, T0, 1e8, max_time * 1.1, relaxin=False)
@@ -931,10 +931,10 @@ class TumorModelFitter:
                 ax.scatter(data['AdE1B']['time'], data['AdE1B']['volume'],
                           color=colors['AdE1B'], s=50, alpha=0.7, edgecolors='black', linewidths=0.5)
             if i == 0:
-                ax.set_title('Ad-ΔE1B', fontsize=11, fontweight='bold')
+                ax.set_title('Ad-Î”E1B', fontsize=11, fontweight='bold')
             ax.grid(alpha=0.3, linestyle='--')
             
-            # Ad-ΔE1B-RLX
+            # Ad-Î”E1B-RLX
             ax = axes[i, 2]
             if 'AdE1BRLX' in data:
                 _, _, vol_sim = simulate_treatment(params_array, T0, 1e8, max_time * 1.1, relaxin=True)
@@ -942,7 +942,7 @@ class TumorModelFitter:
                 ax.scatter(data['AdE1BRLX']['time'], data['AdE1BRLX']['volume'],
                           color=colors['AdE1BRLX'], s=50, alpha=0.7, edgecolors='black', linewidths=0.5)
             if i == 0:
-                ax.set_title('Ad-ΔE1B-RLX', fontsize=11, fontweight='bold')
+                ax.set_title('Ad-Î”E1B-RLX', fontsize=11, fontweight='bold')
             ax.grid(alpha=0.3, linestyle='--')
             
             # X-axis labels only on bottom row
@@ -955,7 +955,7 @@ class TumorModelFitter:
         
         if save_path:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
-            print(f"✓ Saved: {save_path}")
+            print(f"âœ“ Saved: {save_path}")
         plt.show()
 
 
@@ -983,7 +983,7 @@ def sensitivity_analysis(best_params, data_dict, perturbation=0.1):
                    best_params['delta'], best_params['b'], best_params['c'],
                    best_params['alpha']]
     
-    # Baseline simulation (Ad-ΔE1B-RLX at day 32)
+    # Baseline simulation (Ad-Î”E1B-RLX at day 32)
     T0, V0 = 80, 1e8
     _, _, vol_base = simulate_treatment(params_array, T0, V0, 32, relaxin=True)
     baseline_output = vol_base[-1]
@@ -1021,9 +1021,9 @@ def sensitivity_analysis(best_params, data_dict, perturbation=0.1):
     df_sensitivity = df_sensitivity.sort_values('Sensitivity_Coefficient', 
                                                 key=abs, ascending=False)
     
-    print(f"\nPerturbation: ±{perturbation*100}%")
-    print(f"Output metric: Tumor volume at day 32 (Ad-ΔE1B-RLX)")
-    print(f"Baseline output: {baseline_output:.2f} mm³\n")
+    print(f"\nPerturbation: Â±{perturbation*100}%")
+    print(f"Output metric: Tumor volume at day 32 (Ad-Î”E1B-RLX)")
+    print(f"Baseline output: {baseline_output:.2f} mmÂ³\n")
     print(df_sensitivity[['Parameter', 'Sensitivity_Coefficient', 'Relative_Change_%']].to_string(index=False))
     print("="*80 + "\n")
     
@@ -1042,13 +1042,13 @@ def plot_sensitivity(df_sensitivity, save_path=None):
     ax.axvline(0, color='black', linewidth=0.8)
     ax.set_xlabel('Sensitivity Coefficient', fontsize=12)
     ax.set_ylabel('Parameter', fontsize=12)
-    ax.set_title('Local Sensitivity Analysis (±10% Perturbation)', fontsize=14, fontweight='bold')
+    ax.set_title('Local Sensitivity Analysis (Â±10% Perturbation)', fontsize=14, fontweight='bold')
     ax.grid(axis='x', alpha=0.3)
     
     plt.tight_layout()
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"✓ Saved: {save_path}")
+        print(f"âœ“ Saved: {save_path}")
     plt.show()
 
 
@@ -1059,11 +1059,11 @@ def plot_sensitivity(df_sensitivity, save_path=None):
 if __name__ == "__main__":
     
     print("""
-    ╔════════════════════════════════════════════════════════════════════════════╗
-    ║  Mathematical Modeling of Tumor Response to Relaxin-Expressing Viruses    ║
-    ║  Based on: Kim et al., J Natl Cancer Inst (2006)                          ║
-    ║  FIXED VERSION - All errors resolved                                       ║
-    ╚════════════════════════════════════════════════════════════════════════════╝
+    â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—
+    â•‘  Mathematical Modeling of Tumor Response to Relaxin-Expressing Viruses    â•‘
+    â•‘  Based on: Kim et al., J Natl Cancer Inst (2006)                          â•‘
+    â•‘  FIXED VERSION - All errors resolved                                       â•‘
+    â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     """)
     
     # ========================================================================
@@ -1074,17 +1074,17 @@ if __name__ == "__main__":
     
     # Check if folder exists
     if not os.path.exists(data_folder):
-        print(f"\n⚠ ERROR: Folder '{data_folder}' not found!")
+        print(f"\nâš  ERROR: Folder '{data_folder}' not found!")
         print(f"\nPlease create folder and add your 15 CSV files:")
         print(f"  - PBS group: pbs_u343.csv, pbs_u87mg.csv, pbs_c33a.csv, pbs_hep3b.csv, pbs_a549.csv")
-        print(f"  - Ad-ΔE1B:   ade1b_u343.csv, ade1b_u87mg.csv, ade1b_c33a.csv, ade1b_hep3b.csv, ade1b_a549.csv")
+        print(f"  - Ad-Î”E1B:   ade1b_u343.csv, ade1b_u87mg.csv, ade1b_c33a.csv, ade1b_hep3b.csv, ade1b_a549.csv")
         print(f"  - RLX:       rlx_u343.csv, rlx_u87mg.csv, rlx_c33a.csv, rlx_hep3b.csv, rlx_a549.csv")
         print(f"\nEach CSV should have two columns: 'time' and 'volume'")
         print(f"(or 'X' and 'Y' which will be auto-renamed)\n")
         
         # Create sample folder with instructions
         os.makedirs(data_folder, exist_ok=True)
-        print(f"✓ Created folder: {data_folder}/")
+        print(f"âœ“ Created folder: {data_folder}/")
         print(f"  Now add your CSV files and run again.\n")
         exit()
     
@@ -1105,13 +1105,13 @@ if __name__ == "__main__":
     
     for tumor in tumor_types:
         if tumor not in all_data:
-            print(f"\n⚠ Skipping {tumor} - no data found")
+            print(f"\nâš  Skipping {tumor} - no data found")
             continue
         
         # Check if we have all three treatment groups
         missing = [t for t in ['PBS', 'AdE1B', 'AdE1BRLX'] if t not in all_data[tumor]]
         if missing:
-            print(f"\n⚠ Skipping {tumor} - missing {', '.join(missing)} data")
+            print(f"\nâš  Skipping {tumor} - missing {', '.join(missing)} data")
             continue
         
         try:
@@ -1135,7 +1135,7 @@ if __name__ == "__main__":
             fitter.plot_parameter_correlation(save_path=f'correlation_{tumor.lower()}.png')
             
         except Exception as e:
-            print(f"\n✗ Error fitting {tumor}: {e}")
+            print(f"\nâœ— Error fitting {tumor}: {e}")
             import traceback
             traceback.print_exc()
     
@@ -1174,7 +1174,7 @@ if __name__ == "__main__":
         
         # Save sensitivity results
         df_sens.to_csv('sensitivity_results.csv', index=False)
-        print(f"✓ Saved: sensitivity_results.csv")
+        print(f"âœ“ Saved: sensitivity_results.csv")
     
     # ========================================================================
     # STEP 5: Create parameter comparison table across tumors
@@ -1214,7 +1214,7 @@ if __name__ == "__main__":
         
         # Save to CSV
         df_comparison.to_csv('parameter_comparison.csv', index=False)
-        print(f"✓ Saved: parameter_comparison.csv")
+        print(f"âœ“ Saved: parameter_comparison.csv")
         
         # Plot alpha comparison (key parameter)
         fig, ax = plt.subplots(figsize=(10, 6))
@@ -1222,8 +1222,8 @@ if __name__ == "__main__":
         alphas = df_comparison['alpha']
         
         bars = ax.bar(tumors, alphas, color='#16a34a', alpha=0.7, edgecolor='black', linewidth=1.5)
-        ax.axhline(1.0, color='red', linestyle='--', linewidth=2, label='No enhancement (α=1)')
-        ax.set_ylabel('Relaxin Enhancement Factor (α)', fontsize=12, fontweight='bold')
+        ax.axhline(1.0, color='red', linestyle='--', linewidth=2, label='No enhancement (Î±=1)')
+        ax.set_ylabel('Relaxin Enhancement Factor (Î±)', fontsize=12, fontweight='bold')
         ax.set_xlabel('Tumor Type', fontsize=12, fontweight='bold')
         ax.set_title('Relaxin Enhancement Across Tumor Types', fontsize=14, fontweight='bold')
         ax.legend(fontsize=11)
@@ -1238,7 +1238,7 @@ if __name__ == "__main__":
         
         plt.tight_layout()
         plt.savefig('alpha_comparison.png', dpi=300, bbox_inches='tight')
-        print(f"✓ Saved: alpha_comparison.png")
+        print(f"âœ“ Saved: alpha_comparison.png")
         plt.show()
     
     # ========
@@ -1270,18 +1270,18 @@ if __name__ == "__main__":
         alpha_range = f"{avg_params['alpha']['min']:.2f}-{avg_params['alpha']['max']:.2f}"
         enhancement_pct = (alpha_mean - 1) * 100
         
-        print(f"1. RELAXIN ENHANCEMENT FACTOR (α)")
-        print(f"   Average: α = {alpha_mean:.2f} (range: {alpha_range})")
+        print(f"1. RELAXIN ENHANCEMENT FACTOR (Î±)")
+        print(f"   Average: Î± = {alpha_mean:.2f} (range: {alpha_range})")
         print(f"   Interpretation: Relaxin increases viral infection rate by {enhancement_pct:.0f}%")
         
         if alpha_mean > 2.0:
-            print(f"   → STRONG enhancement: Relaxin more than doubles infection efficiency")
+            print(f"   â†’ STRONG enhancement: Relaxin more than doubles infection efficiency")
         elif alpha_mean > 1.5:
-            print(f"   → MODERATE enhancement: Substantial benefit from matrix degradation")
+            print(f"   â†’ MODERATE enhancement: Substantial benefit from matrix degradation")
         elif alpha_mean > 1.2:
-            print(f"   → MILD enhancement: Relaxin provides measurable but modest benefit")
+            print(f"   â†’ MILD enhancement: Relaxin provides measurable but modest benefit")
         else:
-            print(f"   → WEAK enhancement: Limited evidence of relaxin benefit")
+            print(f"   â†’ WEAK enhancement: Limited evidence of relaxin benefit")
         
         print()
         
@@ -1290,9 +1290,9 @@ if __name__ == "__main__":
         lysis_time = 1 / delta_mean
         
         print(f"2. INFECTED CELL LYSIS")
-        print(f"   Death rate: δ = {delta_mean:.3f} day⁻¹")
+        print(f"   Death rate: Î´ = {delta_mean:.3f} dayâ»Â¹")
         print(f"   Mean lysis time: {lysis_time:.1f} days")
-        print(f"   → Consistent with adenovirus replication cycle (24-72 hours)")
+        print(f"   â†’ Consistent with adenovirus replication cycle (24-72 hours)")
         print()
         
         # 3. Burst size
@@ -1300,8 +1300,8 @@ if __name__ == "__main__":
         
         print(f"3. VIRAL BURST SIZE")
         print(f"   Burst size: b = {b_mean:.0f} virions/cell")
-        print(f"   → {'Lower' if b_mean < 100 else 'Higher'} than typical in vitro values")
-        print(f"   → In vivo constraints: immune clearance, diffusion barriers")
+        print(f"   â†’ {'Lower' if b_mean < 100 else 'Higher'} than typical in vitro values")
+        print(f"   â†’ In vivo constraints: immune clearance, diffusion barriers")
         print()
         
         # 4. Viral clearance
@@ -1309,18 +1309,18 @@ if __name__ == "__main__":
         half_life = np.log(2) / c_mean
         
         print(f"4. VIRAL CLEARANCE")
-        print(f"   Clearance rate: c = {c_mean:.3f} day⁻¹")
+        print(f"   Clearance rate: c = {c_mean:.3f} dayâ»Â¹")
         print(f"   Viral half-life: {half_life:.1f} days")
-        print(f"   → Aligns with adenovirus persistence in tumors (literature: 1-14 days)")
+        print(f"   â†’ Aligns with adenovirus persistence in tumors (literature: 1-14 days)")
         print()
         
         # 5. Clinical implications
         print(f"5. CLINICAL IMPLICATIONS")
-        print(f"   • Relaxin-expressing vectors could achieve comparable efficacy")
-        print(f"     with {1/alpha_mean:.1f}× lower viral dose")
-        print(f"   • Reduced dose → potentially lower systemic toxicity")
-        print(f"   • Matrix degradation synergizes with oncolytic activity")
-        print(f"   • Model predicts threshold α > 1.3 for tumor regression")
+        print(f"   â€¢ Relaxin-expressing vectors could achieve comparable efficacy")
+        print(f"     with {1/alpha_mean:.1f}Ã— lower viral dose")
+        print(f"   â€¢ Reduced dose â†’ potentially lower systemic toxicity")
+        print(f"   â€¢ Matrix degradation synergizes with oncolytic activity")
+        print(f"   â€¢ Model predicts threshold Î± > 1.3 for tumor regression")
         
         print("\n" + "="*80 + "\n")
     
@@ -1333,7 +1333,7 @@ if __name__ == "__main__":
         for tumor in all_fitted_params:
             params_df = pd.DataFrame([all_fitted_params[tumor]])
             params_df.to_csv(f'fitted_params_{tumor.lower()}.csv', index=False)
-            print(f"✓ Saved: fitted_params_{tumor.lower()}.csv")
+            print(f"âœ“ Saved: fitted_params_{tumor.lower()}.csv")
     
     # ========================================================================
     # FINAL SUMMARY
@@ -1344,41 +1344,41 @@ if __name__ == "__main__":
     print("="*80)
     print("\nGenerated files:")
     print("  PRIMARY OUTPUTS (for report):")
-    print("    • Individual fits: fit_*.png (5 files)")
-    print("    • Residual analysis: residuals_*.png (5 files)")
-    print("    • Correlation matrices: correlation_*.png (5 files)")
-    print("    • Combined figure: all_tumors_combined.png")
-    print("    • Sensitivity: sensitivity_c33a.png, sensitivity_results.csv")
-    print("    • Parameters: parameter_comparison.csv, alpha_comparison.png")
+    print("    â€¢ Individual fits: fit_*.png (5 files)")
+    print("    â€¢ Residual analysis: residuals_*.png (5 files)")
+    print("    â€¢ Correlation matrices: correlation_*.png (5 files)")
+    print("    â€¢ Combined figure: all_tumors_combined.png")
+    print("    â€¢ Sensitivity: sensitivity_c33a.png, sensitivity_results.csv")
+    print("    â€¢ Parameters: parameter_comparison.csv, alpha_comparison.png")
     print("  SUPPLEMENTARY:")
-    print("    • Individual parameters: fitted_params_*.csv (5 files)")
+    print("    â€¢ Individual parameters: fitted_params_*.csv (5 files)")
     print()
     print("EXAMINATION REQUIREMENTS COMPLETED:")
-    print("  ✅ Part A: Data loaded from 15 CSV files")
-    print("  ✅ Part B: ODE model with biological justification")
-    print("  ✅ Part C: Parameter table with ranges and identifiability")
-    print("  ✅ Part D: Two-step optimization + residual plots + CI + AIC/BIC")
-    print("  ✅ Part E: Sensitivity analysis + correlation matrix")
-    print("  ✅ Part F: Biological interpretation generated")
+    print("  âœ… Part A: Data loaded from 15 CSV files")
+    print("  âœ… Part B: ODE model with biological justification")
+    print("  âœ… Part C: Parameter table with ranges and identifiability")
+    print("  âœ… Part D: Two-step optimization + residual plots + CI + AIC/BIC")
+    print("  âœ… Part E: Sensitivity analysis + correlation matrix")
+    print("  âœ… Part F: Biological interpretation generated")
     print()
     print("READY FOR REPORT WRITING!")
-    print("  → Use template provided to fill in results")
-    print("  → All figures and tables are ready to include")
-    print("  → Interpretation summary provided above")
+    print("  â†’ Use template provided to fill in results")
+    print("  â†’ All figures and tables are ready to include")
+    print("  â†’ Interpretation summary provided above")
     
     print("\nKey findings:")
     
     if all_fitted_params:
         avg_alpha = np.mean([all_fitted_params[t]['alpha'] for t in all_fitted_params])
-        print(f"  - Average relaxin enhancement: α = {avg_alpha:.2f}")
+        print(f"  - Average relaxin enhancement: Î± = {avg_alpha:.2f}")
         print(f"  - Range: {min([all_fitted_params[t]['alpha'] for t in all_fitted_params]):.2f} - "
               f"{max([all_fitted_params[t]['alpha'] for t in all_fitted_params]):.2f}")
         
         if avg_alpha > 1.5:
-            print(f"  - Strong evidence for relaxin benefit (α >> 1)")
+            print(f"  - Strong evidence for relaxin benefit (Î± >> 1)")
         elif avg_alpha > 1.2:
             print(f"  - Moderate relaxin enhancement observed")
         else:
-            print(f"  - Weak or no enhancement (α ≈ 1)")
+            print(f"  - Weak or no enhancement (Î± â‰ˆ 1)")
     
     print("\n" + "="*80 + "\n")
